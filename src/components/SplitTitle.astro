@@ -1,0 +1,33 @@
+---
+// Título con una animación de entrada por línea: cada renglón sube desde abajo, como detrás de una máscara.
+interface Props {
+  lines: string[];
+  tag?: 'h1' | 'h2';
+  class?: string;
+}
+const { lines, tag: Tag = 'h1', class: className } = Astro.props;
+---
+
+<Tag class:list={['display', 'split', className]} data-split aria-label={lines.join(' ')}>
+  {
+    lines.map((line) => (
+      <span class="line" aria-hidden="true">
+        <span class="line-inner">{line}</span>
+      </span>
+    ))
+  }
+</Tag>
+
+<style>
+  .split {
+    margin: 0;
+  }
+  .line {
+    display: block;
+    overflow: hidden;
+    padding-bottom: 0.06em;
+  }
+  .line-inner {
+    display: inline-block;
+  }
+</style>

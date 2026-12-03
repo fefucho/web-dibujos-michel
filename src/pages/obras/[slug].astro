@@ -1,0 +1,193 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ObraCard from '../../components/ObraCard.astro';
+import { fechaCorta, getArtistasMap, getObras, nombreCompleto, TIPO_LABEL, type Artista } from '../../lib/data';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const obras = await getObras();
+  return obras.map((obra, i) => ({
+    params: { slug: obra.id },
+    props: { obra, anterior: obras[i - 1], siguiente: obras[i + 1], todas: obras },
+  }));
+}
+
+const { obra, anterior, siguiente, todas } = Astro.props;
+const artistas = await getArtistasMap();
+const autores = obra.data.artistas.map((id) => artistas.get(id)).filter((a): a is Artista => Boolean(a));
+const { Content } = await render(obra);
+const relacionadas = todas
+  .filter((o) => o.id !== obra.id && o.data.artistas.some((a) => obra.data.artistas.includes(a)))
+  .slice(0, 3);
+const og = await getImage({ src: obra.data.imagenes[0], width: 1200, format: 'jpg' });
+const [principal, ...resto] = obra.data.imagenes;
+---
+
+<Base title={obra.data.titulo} image={og.src}>
+  <article class="obra">
+    <div class="wrap obra__grid">
+      <div class="obra__media">
+        <div class="obra__main" data-reveal>
+          <Image src={principal} alt={obra.data.titulo} widths={[800, 1400, 2000]} sizes="(max-width: 900px) 100vw, 64vw" loading="eager" />
+        </div>
+        {
+          resto.map((img, i) => (
+            <div class="obra__extra" data-reveal>
+              <Image src={img} alt={`${obra.data.titulo}, imagen ${i + 2}`} widths={[800, 1400, 2000]} sizes="(max-width: 900px) 100vw, 64vw" />
+            </div>
+          ))
+        }
+      </div>
+      <aside class="obra__info">
+        <div class="obra__sticky">
+          <a href={url('/obras')} class="obra__back">← Archivo</a>
+          <h1 class="display obra__title" data-reveal>{obra.data.titulo}</h1>
+          <dl class="obra__dl" data-reveal>
+            <div>
+              <dt>{autores.length > 1 ? 'Artistas' : 'Artista'}</dt>
+              <dd>
+                {
+                  autores.map((a) => (
+                    <a href={url(`/estudio/${a.id}`)}>{nombreCompleto(a)}</a>
+                  ))
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>Tipo</dt>
+              <dd><a href={url(`/obras?tipo=${obra.data.tipo}`)}>{TIPO_LABEL[obra.data.tipo]}</a></dd>
+            </div>
+            <div>
+              <dt>Fecha</dt>
+              <dd>{fechaCorta(obra.data.fecha)}</dd>
+            </div>
+          </dl>
+          <div class="obra__desc" data-reveal><Content /></div>
+          <a href={url(`/contacto?servicio=${obra.data.tipo}`)} class="btn btn--solid" data-reveal>Quiero algo así <span class="arrow">→</span></a>
+        </div>
+      </aside>
+    </div>
+
+    <nav class="wrap obra__nav" aria-label="Otras obras">
+      {anterior ? <a href={url(`/obras/${anterior.id}`)} class="obra__nav-link"><span class="eyebrow">← Más nueva</span><span class="display">{anterior.data.titulo}</span></a> : <span />}
+      {siguiente && <a href={url(`/obras/${siguiente.id}`)} class="obra__nav-link obra__nav-link--next"><span class="eyebrow">Más vieja →</span><span class="display">{siguiente.data.titulo}</span></a>}
+    </nav>
+  </article>
+
+  {
+    relacionadas.length > 0 && (
+      <section class="section section--ink">
+        <div class="wrap">
+          <div class="section-head">
+            <h2 class="display" data-reveal>Seguí mirando</h2>
+          </div>
+          <div class="masonry" data-stagger>
+            {relacionadas.map((o) => <ObraCard obra={o} artistas={artistas} />)}
+          </div>
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .obra {
+    padding-top: clamp(100px, 12vw, 140px);
+  }
+  .obra__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.8fr) minmax(280px, 1fr);
+    gap: clamp(24px, 4vw, 64px);
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .obra__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .obra__media {
+    display: grid;
+    gap: 20px;
+  }
+  .obra__main :global(img),
+  .obra__extra :global(img) {
+    width: 100%;
+    border-radius: 8px;
+  }
+  .obra__sticky {
+    position: sticky;
+    top: 100px;
+  }
+  .obra__back {
+    display: inline-block;
+    margin-bottom: 20px;
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .obra__back:hover {
+    color: var(--ink);
+  }
+  .obra__title {
+    font-size: clamp(2.6rem, 5vw, 4.5rem);
+    margin: 0 0 28px;
+  }
+  .obra__dl {
+    margin: 0 0 24px;
+    border-top: 1px solid var(--line);
+  }
+  .obra__dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .obra__dl dt {
+    color: var(--muted);
+  }
+  .obra__dl dd {
+    margin: 0;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: end;
+    font-weight: 600;
+  }
+  .obra__dl a {
+    text-decoration: none;
+  }
+  .obra__dl a:hover {
+    text-decoration: underline;
+  }
+  .obra__desc {
+    margin-bottom: 28px;
+  }
+  .obra__desc :global(p:first-child) {
+    margin-top: 0;
+  }
+  .obra__nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding-block: clamp(56px, 8vw, 110px);
+  }
+  .obra__nav-link {
+    display: grid;
+    gap: 8px;
+    text-decoration: none;
+    max-width: 48%;
+  }
+  .obra__nav-link .display {
+    font-size: clamp(1.6rem, 4vw, 3.4rem);
+    transition: color 0.3s var(--ease);
+  }
+  .obra__nav-link:hover .display {
+    color: var(--a1);
+  }
+  .obra__nav-link--next {
+    text-align: right;
+  }
+</style>

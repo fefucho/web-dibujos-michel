@@ -1,0 +1,121 @@
+---
+import type { getAjustes } from '../lib/data';
+import { url } from '../lib/url';
+interface Props {
+  ajustes: Awaited<ReturnType<typeof getAjustes>>;
+}
+const { ajustes } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer class="footer section--ink">
+  <div class="wrap">
+    <a href={url('/contacto')} class="footer__cta">
+      <span class="eyebrow">¿Tenés un proyecto?</span>
+      <span class="display footer__big">Hablemos<span class="footer__arrow" aria-hidden="true">↗</span></span>
+    </a>
+    <div class="footer__grid">
+      <div>
+        <p class="eyebrow footer__label">Escribinos</p>
+        <a href={`mailto:${ajustes.email}`} class="footer__mail">{ajustes.email}</a>
+        {ajustes.ubicacion && <p class="footer__muted">{ajustes.ubicacion}</p>}
+      </div>
+      <div>
+        <p class="eyebrow footer__label">Redes</p>
+        <ul class="footer__list">
+          {ajustes.redes.map((r) => <li><a href={r.url} target="_blank" rel="noopener">{r.red}</a></li>)}
+        </ul>
+      </div>
+      <div>
+        <p class="eyebrow footer__label">Sitio</p>
+        <ul class="footer__list">
+          <li><a href={url('/obras')}>Obras</a></li>
+          <li><a href={url('/estudio')}>Estudio</a></li>
+          <li><a href={url('/servicios')}>Servicios</a></li>
+          <li><a href={url('/contacto')}>Contacto</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© {year} {ajustes.nombre}</span>
+      <span>Todas las obras pertenecen a sus autores.</span>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--ink);
+    color: var(--paper);
+    padding-block: clamp(64px, 9vw, 128px) 32px;
+  }
+  .footer__cta {
+    display: grid;
+    gap: 12px;
+    text-decoration: none;
+    padding-bottom: clamp(48px, 7vw, 96px);
+    border-bottom: 1px solid var(--line);
+  }
+  .footer__big {
+    font-size: clamp(4rem, 17vw, 15rem);
+    display: inline-flex;
+    align-items: start;
+    transition: color 0.4s var(--ease);
+  }
+  .footer__cta:hover .footer__big {
+    color: var(--a1);
+  }
+  .footer__arrow {
+    font-size: 0.4em;
+    margin-left: 0.15em;
+    transition: transform 0.5s var(--ease);
+  }
+  .footer__cta:hover .footer__arrow {
+    transform: translate(0.15em, -0.15em) rotate(0deg);
+  }
+  .footer__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 32px;
+    padding-block: 48px;
+  }
+  .footer__label {
+    color: var(--muted);
+    margin: 0 0 12px;
+  }
+  .footer__mail {
+    font-family: var(--display);
+    font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+    font-weight: 600;
+    text-decoration: none;
+    word-break: break-all;
+  }
+  .footer__mail:hover,
+  .footer__list a:hover {
+    color: var(--a1);
+  }
+  .footer__muted {
+    color: var(--muted);
+    margin: 8px 0 0;
+  }
+  .footer__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 6px;
+  }
+  .footer__list a {
+    text-decoration: none;
+  }
+  .footer__bottom {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+</style>

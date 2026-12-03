@@ -1,0 +1,136 @@
+---
+// Grilla de obras con filtros por artista y por tipo (se animan con GSAP Flip).
+import ObraCard from './ObraCard.astro';
+import { TIPO_LABEL, type Obra, type Artista, type Tipo } from '../lib/data';
+
+interface Props {
+  obras: Obra[];
+  artistas: Map<string, Artista>;
+  filtrarArtistas?: boolean;
+}
+const { obras, artistas, filtrarArtistas = true } = Astro.props;
+const tiposPresentes = (Object.keys(TIPO_LABEL) as Tipo[]).filter((t) => obras.some((o) => o.data.tipo === t));
+---
+
+<div class="feed" data-feed>
+  <div class="filters" role="toolbar" aria-label="Filtrar obras">
+    {
+      filtrarArtistas && (
+        <div class="filters__group" data-filter-group="artista">
+          <span class="filters__label">Artista</span>
+          <button type="button" class="opt" aria-pressed="true" data-value="">
+            Todos<sup>{obras.length}</sup>
+          </button>
+          {[...artistas.values()].map((a) => (
+            <button type="button" class="opt" aria-pressed="false" data-value={a.id}>
+              {a.data.nombre}<sup>{obras.filter((o) => o.data.artistas.includes(a.id)).length}</sup>
+            </button>
+          ))}
+        </div>
+      )
+    }
+    <div class="filters__group" data-filter-group="tipo">
+      <span class="filters__label">Tipo</span>
+      <button type="button" class="opt" aria-pressed="true" data-value="">
+        Todo<sup>{obras.length}</sup>
+      </button>
+      {
+        tiposPresentes.map((t) => (
+          <button type="button" class="opt" aria-pressed="false" data-value={t}>
+            {TIPO_LABEL[t]}<sup>{obras.filter((o) => o.data.tipo === t).length}</sup>
+          </button>
+        ))
+      }
+    </div>
+    <p class="filters__count" aria-live="polite"><span data-count>{obras.length}</span> obras</p>
+  </div>
+
+  <div class="masonry" data-grid>
+    {obras.map((obra) => <ObraCard obra={obra} artistas={artistas} />)}
+  </div>
+  <p class="empty" data-empty hidden>No hay obras con estos filtros todavía.</p>
+</div>
+
+<style>
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 14px clamp(28px, 5vw, 72px);
+    padding-block: 18px;
+    margin-bottom: clamp(28px, 4vw, 48px);
+    border-block: 1px solid var(--line);
+  }
+  .filters__group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 22px;
+  }
+  .filters__label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-right: 4px;
+  }
+  .filters__count {
+    margin: 0 0 0 auto;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+  .opt {
+    position: relative;
+    padding: 4px 0;
+    border: 0;
+    background: none;
+    font-family: var(--display);
+    font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.25s var(--ease);
+  }
+  .opt sup {
+    font-family: var(--body);
+    font-size: 0.55em;
+    font-weight: 600;
+    margin-left: 2px;
+    vertical-align: super;
+  }
+  .opt::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.35s var(--ease);
+  }
+  .opt:hover {
+    color: var(--ink);
+  }
+  .opt[aria-pressed='true'] {
+    color: var(--ink);
+  }
+  .opt[aria-pressed='true']::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .empty {
+    color: var(--muted);
+    padding-block: 48px;
+    text-align: center;
+  }
+  @media (max-width: 600px) {
+    .filters__count {
+      margin-left: 0;
+      width: 100%;
+    }
+  }
+</style>

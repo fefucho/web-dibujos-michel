@@ -1,0 +1,372 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SplitTitle from '../components/SplitTitle.astro';
+import Marquee from '../components/Marquee.astro';
+import Carousel from '../components/Carousel.astro';
+import ObraCard from '../components/ObraCard.astro';
+import { getAjustes, getArtistas, getObras, nombreCompleto } from '../lib/data';
+import { url } from '../lib/url';
+
+const ajustes = await getAjustes();
+const obras = await getObras();
+const artistas = await getArtistas();
+const artistasMap = new Map(artistas.map((a) => [a.id, a]));
+const destacadas = obras.filter((o) => o.data.destacado);
+const carrusel = destacadas.length ? destacadas : obras.slice(0, 6);
+const recientes = obras.slice(0, 6);
+const flotantes = (destacadas.length >= 3 ? destacadas : obras).slice(0, 3);
+const palabras = ajustes.nombre.split(' ');
+---
+
+<Base>
+  <section class="hero">
+    <div class="hero__floats" aria-hidden="true">
+      {
+        flotantes.map((o, i) => (
+          <div class={`float float--${i + 1}`} data-depth={[0.6, 1.1, 0.35][i]}>
+            <Image src={o.data.imagenes[0]} alt="" widths={[400, 700]} sizes="30vw" loading="eager" />
+          </div>
+        ))
+      }
+    </div>
+    <div class="wrap hero__inner">
+      <p class="eyebrow hero__eyebrow" data-reveal>{ajustes.lema}</p>
+      <SplitTitle lines={palabras} class="hero__title" />
+      <div class="hero__bottom">
+        <p class="hero__intro" data-reveal data-delay="0.6">{ajustes.intro}</p>
+        <div class="hero__ctas" data-reveal data-delay="0.75">
+          <a href={url('/obras')} class="btn btn--solid">Ver obras <span class="arrow">→</span></a>
+          <a href={url('/contacto')} class="btn">Encargar un trabajo</a>
+        </div>
+      </div>
+      <svg class="hero__stroke" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+        <path data-draw d="M10 90 C 180 20, 320 120, 470 60 S 760 10, 900 70 S 1120 100, 1190 30" />
+      </svg>
+    </div>
+  </section>
+
+  <Marquee items={ajustes.servicios.map((s) => s.titulo)} />
+
+  <section class="section section--ink destacados">
+    <div class="wrap section-head">
+      <h2 class="display" data-reveal>Destacados</h2>
+      <a href={url('/obras')} class="btn btn--light" data-reveal>Todo el archivo <span class="arrow">→</span></a>
+    </div>
+    <Carousel obras={carrusel} artistas={artistasMap} />
+  </section>
+
+  <section class="section duo">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="display" data-reveal>Dos manos,<br />un sello</h2>
+        <p class="duo__lead" data-reveal>
+          Cada uno tiene su mundo. Juntos ofrecemos los mismos servicios con dos miradas distintas, y cuando un
+          proyecto lo pide, lo hacemos a cuatro manos.
+        </p>
+      </div>
+      <div class="duo__grid" data-stagger>
+        {
+          artistas.map((a) => (
+            <a href={url(`/estudio/${a.id}`)} class="artist" style={`--c:${a.data.color}`}>
+              <div class="artist__img">
+                <Image src={a.data.foto} alt={`Retrato de ${a.data.nombre}`} widths={[500, 900]} sizes="(max-width: 760px) 100vw, 45vw" />
+              </div>
+              <div class="artist__body">
+                <p class="eyebrow">{a.data.rol}</p>
+                <h3 class="display artist__name">{nombreCompleto(a)}</h3>
+                <p class="artist__sum">{a.data.resumen}</p>
+                <span class="artist__link">Ver portfolio →</span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ink servicios">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="display" data-reveal>Qué hacemos</h2>
+        <a href={url('/servicios')} class="btn btn--light" data-reveal>Servicios <span class="arrow">→</span></a>
+      </div>
+      <ol class="srv" data-stagger>
+        {
+          ajustes.servicios.map((s, i) => {
+            const ej = obras.find((o) => o.data.tipo === s.tipo);
+            return (
+              <li>
+                <a href={url(`/obras?tipo=${s.tipo}`)} class="srv__row">
+                  <span class="srv__num">{String(i + 1).padStart(2, '0')}</span>
+                  <span class="display srv__title">{s.titulo}</span>
+                  <span class="srv__desc">{s.descripcion}</span>
+                  {ej && (
+                    <span class="srv__peek" aria-hidden="true">
+                      <Image src={ej.data.imagenes[0]} alt="" widths={[360]} sizes="240px" />
+                    </span>
+                  )}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="display" data-reveal>Lo último</h2>
+        <a href={url('/obras')} class="btn" data-reveal>Ver todo <span class="arrow">→</span></a>
+      </div>
+      <div class="masonry" data-stagger>
+        {recientes.map((o) => <ObraCard obra={o} artistas={artistasMap} />)}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: flex;
+    align-items: end;
+    padding: 120px 0 clamp(40px, 6vw, 72px);
+    overflow: hidden;
+  }
+  .hero__inner {
+    position: relative;
+    z-index: 2;
+  }
+  .hero__eyebrow {
+    margin: 0 0 20px;
+  }
+  .hero :global(.hero__title) {
+    font-size: clamp(4.5rem, 21vw, 17.5rem);
+    line-height: 0.84;
+  }
+  .hero :global(.hero__title .line:nth-child(2)) {
+    padding-left: 0.6em;
+    color: var(--a1);
+  }
+  .hero__bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    gap: 32px;
+    flex-wrap: wrap;
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  .hero__intro {
+    max-width: 38ch;
+    margin: 0;
+    font-size: clamp(1.05rem, 1.4vw, 1.3rem);
+  }
+  .hero__ctas {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .hero__stroke {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    width: calc(100% - 2 * var(--gutter));
+    top: 38%;
+    height: clamp(60px, 9vw, 120px);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .hero__stroke path {
+    fill: none;
+    stroke: var(--a2);
+    stroke-width: 14;
+    stroke-linecap: round;
+    opacity: 0.85;
+  }
+  .hero__floats {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .float {
+    position: absolute;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.35);
+  }
+  .float :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .float--1 {
+    width: clamp(140px, 17vw, 260px);
+    aspect-ratio: 4 / 5;
+    top: 13%;
+    right: 8%;
+    rotate: 6deg;
+  }
+  .float--2 {
+    width: clamp(120px, 13vw, 200px);
+    aspect-ratio: 1;
+    top: 44%;
+    right: 30%;
+    rotate: -8deg;
+  }
+  .float--3 {
+    width: clamp(110px, 12vw, 190px);
+    aspect-ratio: 3 / 4;
+    top: 12%;
+    right: 42%;
+    rotate: -3deg;
+  }
+  @media (max-width: 760px) {
+    .float--2,
+    .float--3 {
+      display: none;
+    }
+    .float--1 {
+      width: 46vw;
+      top: 96px;
+      right: var(--gutter);
+    }
+  }
+
+  .destacados {
+    padding-bottom: clamp(72px, 9vw, 128px);
+  }
+
+  .duo__lead {
+    max-width: 44ch;
+    margin: 0;
+    font-size: 1.1rem;
+  }
+  .duo__grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: clamp(16px, 3vw, 40px);
+  }
+  @media (max-width: 760px) {
+    .duo__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .artist {
+    display: grid;
+    text-decoration: none;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--c);
+    color: var(--ink);
+  }
+  .artist__img {
+    aspect-ratio: 5 / 4;
+    overflow: hidden;
+  }
+  .artist__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1s var(--ease);
+  }
+  .artist:hover .artist__img :global(img) {
+    transform: scale(1.05);
+  }
+  .artist__body {
+    padding: clamp(20px, 3vw, 36px);
+  }
+  .artist__body .eyebrow {
+    margin: 0;
+  }
+  .artist__name {
+    font-size: clamp(2.6rem, 6vw, 5rem);
+    margin: 10px 0 14px;
+  }
+  .artist__sum {
+    margin: 0 0 20px;
+    max-width: 40ch;
+  }
+  .artist__link {
+    font-weight: 700;
+    border-bottom: 2px solid;
+  }
+
+  .srv {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  .srv__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 60px 1.2fr 1fr;
+    gap: 24px;
+    align-items: center;
+    padding: clamp(22px, 3vw, 36px) 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+    transition: padding 0.5s var(--ease);
+  }
+  .srv__row:hover {
+    padding-left: 16px;
+  }
+  .srv__num {
+    color: var(--a1);
+    font-weight: 600;
+  }
+  .srv__title {
+    font-size: clamp(2rem, 5vw, 4.2rem);
+    transition: color 0.3s var(--ease);
+  }
+  .srv__row:hover .srv__title {
+    color: var(--a1);
+  }
+  .srv__desc {
+    color: var(--muted);
+    max-width: 44ch;
+  }
+  .srv__peek {
+    position: absolute;
+    right: 34%;
+    top: 50%;
+    width: 200px;
+    aspect-ratio: 4 / 3;
+    border-radius: 6px;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(-50%) rotate(-6deg) scale(0.8);
+    transition:
+      opacity 0.35s var(--ease),
+      transform 0.5s var(--ease);
+    z-index: 2;
+  }
+  .srv__peek :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  @media (hover: hover) {
+    .srv__row:hover .srv__peek {
+      opacity: 1;
+      transform: translateY(-50%) rotate(4deg) scale(1);
+    }
+  }
+  @media (max-width: 760px) {
+    .srv__row {
+      grid-template-columns: 40px 1fr;
+    }
+    .srv__desc {
+      grid-column: 2;
+    }
+    .srv__peek {
+      display: none;
+    }
+  }
+</style>

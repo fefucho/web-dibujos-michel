@@ -1,0 +1,155 @@
+---
+import { Image, getImage } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import SplitTitle from '../../components/SplitTitle.astro';
+import Feed from '../../components/Feed.astro';
+import { getArtistas, getArtistasMap, getObras, nombreCompleto } from '../../lib/data';
+import { url } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const artistas = await getArtistas();
+  return artistas.map((artista) => ({ params: { slug: artista.id }, props: { artista } }));
+}
+
+const { artista } = Astro.props;
+const { Content } = await render(artista);
+const obras = (await getObras()).filter((o) => o.data.artistas.includes(artista.id));
+const artistasMap = await getArtistasMap();
+const otros = (await getArtistas()).filter((a) => a.id !== artista.id);
+const og = await getImage({ src: artista.data.foto, width: 1200, format: 'jpg' });
+---
+
+<Base title={nombreCompleto(artista)} description={artista.data.resumen} image={og.src}>
+  <section class="perfil" style={`--c:${artista.data.color}`}>
+    <div class="wrap perfil__grid">
+      <div class="perfil__text">
+        <a href={url('/estudio')} class="perfil__back">← Estudio</a>
+        <p class="eyebrow" data-reveal>{artista.data.rol}</p>
+        <SplitTitle lines={[artista.data.nombre, ...(artista.data.apellido ? [artista.data.apellido] : [])]} class="perfil__title" />
+        <div class="perfil__bio" data-reveal data-delay="0.4"><Content /></div>
+        {
+          artista.data.redes.length > 0 && (
+            <ul class="perfil__redes" data-reveal data-delay="0.5">
+              {artista.data.redes.map((r) => (
+                <li>
+                  <a href={r.url} target="_blank" rel="noopener" class="btn">
+                    {r.red} <span class="arrow">↗</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+      </div>
+      <div class="perfil__img" data-reveal>
+        <Image src={artista.data.foto} alt={`Retrato de ${artista.data.nombre}`} widths={[600, 1000]} sizes="(max-width: 900px) 100vw, 40vw" loading="eager" />
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap galeria">
+    <div class="section-head">
+      <h2 class="display" data-reveal>Portfolio</h2>
+      <p class="galeria__count" data-reveal>{obras.length} obras, incluidas las hechas en conjunto</p>
+    </div>
+    <Feed obras={obras} artistas={artistasMap} filtrarArtistas={false} />
+  </section>
+
+  {
+    otros.length > 0 && (
+      <section class="section section--ink">
+        <div class="wrap otros">
+          <p class="eyebrow">También en el estudio</p>
+          {otros.map((o) => (
+            <a href={url(`/estudio/${o.id}`)} class="display otros__link" style={`--c:${o.data.color}`}>
+              {nombreCompleto(o)} <span aria-hidden="true">→</span>
+            </a>
+          ))}
+        </div>
+      </section>
+    )
+  }
+</Base>
+
+<style>
+  .perfil {
+    padding-top: clamp(110px, 14vw, 170px);
+    padding-bottom: clamp(56px, 8vw, 110px);
+    background: linear-gradient(to bottom, color-mix(in srgb, var(--c) 22%, var(--paper)), var(--paper));
+  }
+  .perfil__grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr;
+    gap: clamp(32px, 5vw, 80px);
+    align-items: end;
+  }
+  @media (max-width: 900px) {
+    .perfil__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  .perfil__back {
+    display: inline-block;
+    margin-bottom: 24px;
+    text-decoration: none;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .perfil .eyebrow {
+    margin: 0 0 14px;
+  }
+  .perfil :global(.perfil__title) {
+    font-size: clamp(4rem, 14vw, 12rem);
+  }
+  .perfil :global(.perfil__title .line:first-child) {
+    color: var(--c);
+  }
+  .perfil__bio {
+    max-width: 52ch;
+    font-size: 1.1rem;
+    margin-top: 28px;
+  }
+  .perfil__redes {
+    list-style: none;
+    padding: 0;
+    margin: 28px 0 0;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .perfil__img {
+    aspect-ratio: 4 / 5;
+    border-radius: 12px;
+    overflow: hidden;
+    rotate: 2deg;
+  }
+  .perfil__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .galeria {
+    padding-block: clamp(48px, 7vw, 96px) clamp(72px, 10vw, 140px);
+  }
+  .galeria__count {
+    color: var(--muted);
+    margin: 0;
+  }
+  .otros {
+    display: grid;
+    gap: 16px;
+  }
+  .otros .eyebrow {
+    color: var(--muted);
+    margin: 0;
+  }
+  .otros__link {
+    font-size: clamp(3rem, 10vw, 8rem);
+    text-decoration: none;
+    transition: color 0.3s var(--ease);
+  }
+  .otros__link:hover {
+    color: var(--c);
+  }
+</style>

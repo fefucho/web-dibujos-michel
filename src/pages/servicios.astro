@@ -1,0 +1,173 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import SplitTitle from '../components/SplitTitle.astro';
+import { getAjustes, getObras } from '../lib/data';
+import { url } from '../lib/url';
+
+const ajustes = await getAjustes();
+const obras = await getObras();
+const pasos = [
+  { t: 'Charla', d: 'Nos contás la idea, los plazos y el presupuesto. Te respondemos en 48 horas.' },
+  { t: 'Bocetos', d: 'Proponemos dos o tres caminos. Elegís uno y lo ajustamos juntos.' },
+  { t: 'Desarrollo', d: 'Pasamos a la pieza final con revisiones acordadas desde el inicio.' },
+  { t: 'Entrega', d: 'Archivos en alta, listos para imprimir, animar o publicar.' },
+];
+---
+
+<Base title="Servicios" description="Concept art, páginas de cómic, ilustración y proyectos en conjunto.">
+  <section class="wrap srv-hero">
+    <p class="eyebrow" data-reveal>Servicios</p>
+    <SplitTitle lines={['Qué podemos', 'hacer por vos']} class="srv-title" />
+  </section>
+
+  <section class="wrap srv-list">
+    {
+      ajustes.servicios.map((s, i) => {
+        const ejemplos = obras.filter((o) => o.data.tipo === s.tipo).slice(0, 3);
+        return (
+          <article class="srv-item" id={s.tipo}>
+            <div class="srv-item__head" data-reveal>
+              <span class="srv-item__num display">{String(i + 1).padStart(2, '0')}</span>
+              <h2 class="display srv-item__title">{s.titulo}</h2>
+            </div>
+            <div class="srv-item__body" data-reveal>
+              <p>{s.descripcion}</p>
+              <div class="srv-item__ctas">
+                <a href={url(`/contacto?servicio=${s.tipo}`)} class="btn btn--solid">Pedir presupuesto <span class="arrow">→</span></a>
+                <a href={url(`/obras?tipo=${s.tipo}`)} class="btn">Ver ejemplos</a>
+              </div>
+            </div>
+            {ejemplos.length > 0 && (
+              <div class="srv-item__gallery" data-stagger>
+                {ejemplos.map((o) => (
+                  <a href={url(`/obras/${o.id}`)}>
+                    <Image src={o.data.imagenes[0]} alt={o.data.titulo} widths={[400, 700]} sizes="(max-width: 760px) 33vw, 22vw" />
+                  </a>
+                ))}
+              </div>
+            )}
+          </article>
+        );
+      })
+    }
+  </section>
+
+  <section class="section section--ink">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 class="display" data-reveal>Cómo trabajamos</h2>
+      </div>
+      <ol class="pasos" data-stagger>
+        {
+          pasos.map((p, i) => (
+            <li>
+              <span class="pasos__n">{String(i + 1).padStart(2, '0')}</span>
+              <h3 class="display">{p.t}</h3>
+              <p>{p.d}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .srv-hero {
+    padding-top: clamp(130px, 16vw, 200px);
+    padding-bottom: clamp(48px, 7vw, 96px);
+  }
+  .srv-hero .eyebrow {
+    margin: 0 0 16px;
+  }
+  .srv-hero :global(.srv-title) {
+    font-size: clamp(3.4rem, 11vw, 9.5rem);
+  }
+  .srv-hero :global(.srv-title .line:nth-child(2)) {
+    color: var(--a1);
+  }
+  .srv-list {
+    padding-bottom: clamp(72px, 10vw, 140px);
+  }
+  .srv-item {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 24px clamp(24px, 5vw, 80px);
+    padding-block: clamp(40px, 6vw, 80px);
+    border-top: 1.5px solid var(--ink);
+    scroll-margin-top: 90px;
+  }
+  @media (max-width: 860px) {
+    .srv-item {
+      grid-template-columns: 1fr;
+    }
+  }
+  .srv-item__head {
+    display: flex;
+    gap: 20px;
+    align-items: baseline;
+  }
+  .srv-item__num {
+    color: var(--a1);
+    font-size: clamp(1.4rem, 2.5vw, 2rem);
+  }
+  .srv-item__title {
+    margin: 0;
+    font-size: clamp(2.6rem, 6vw, 5.4rem);
+  }
+  .srv-item__body p {
+    margin: 0 0 24px;
+    font-size: 1.15rem;
+    max-width: 46ch;
+  }
+  .srv-item__ctas {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .srv-item__gallery {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: clamp(10px, 1.5vw, 20px);
+  }
+  .srv-item__gallery a {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  .srv-item__gallery :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.9s var(--ease);
+  }
+  .srv-item__gallery a:hover :global(img) {
+    transform: scale(1.06);
+  }
+  .pasos {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 32px;
+  }
+  .pasos li {
+    border-top: 1px solid var(--line);
+    padding-top: 20px;
+  }
+  .pasos__n {
+    color: var(--a1);
+    font-weight: 600;
+  }
+  .pasos h3 {
+    font-size: clamp(2rem, 3.4vw, 2.8rem);
+    margin: 12px 0;
+  }
+  .pasos p {
+    margin: 0;
+    color: var(--muted);
+  }
+</style>

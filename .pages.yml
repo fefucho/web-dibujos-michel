@@ -1,0 +1,205 @@
+# Configuración del panel de edición (Pages CMS: https://app.pagescms.org)
+# Desde ahí se suben obras, se editan los perfiles y los datos del estudio.
+
+media:
+  - name: obras
+    label: Imágenes de obras
+    input: src/assets/obras
+    output: /src/assets/obras
+    categories: [image]
+    rename: safe
+  - name: artistas
+    label: Fotos de artistas
+    input: src/assets/artistas
+    output: /src/assets/artistas
+    categories: [image]
+    rename: safe
+
+content:
+  - name: obras
+    label: Obras
+    icon: Image01
+    type: collection
+    path: src/content/obras
+    filename: '{primary}.md'
+    create:
+      label: Subir obra nueva
+    view:
+      primary: titulo
+      fields: [titulo, tipo, fecha, destacado]
+      sort: [fecha, titulo]
+      search: [titulo]
+      default:
+        sort: fecha
+        order: desc
+    fields:
+      - name: titulo
+        label: Título
+        type: string
+        required: true
+      - name: imagenes
+        label: Imágenes
+        description: La primera es la portada. Mejor en JPG o PNG de 2000 a 3000 px de lado largo.
+        type: image
+        required: true
+        options:
+          media: obras
+          multiple: { max: 12 }
+      - name: artistas
+        label: ¿De quién es?
+        description: Elegí uno o los dos si es un trabajo en conjunto.
+        type: reference
+        required: true
+        options:
+          collection: artistas
+          multiple: true
+          label: '{nombre}'
+      - name: tipo
+        label: Tipo de trabajo
+        type: select
+        required: true
+        options:
+          values:
+            - { value: concept-art, label: Concept art }
+            - { value: comic, label: Cómic }
+            - { value: ilustracion, label: Ilustración }
+            - { value: conjunto, label: Trabajo en conjunto }
+      - name: fecha
+        label: Fecha
+        description: Las obras se ordenan por fecha, la más nueva primero.
+        type: date
+        required: true
+        options:
+          format: yyyy-MM-dd
+      - name: destacado
+        label: Destacar en la portada
+        description: Las obras destacadas aparecen en el carrusel de la página principal.
+        type: boolean
+        default: false
+      - name: body
+        label: Descripción
+        type: rich-text
+
+  - name: artistas
+    label: Artistas
+    icon: UserGroup
+    type: collection
+    path: src/content/artistas
+    filename: '{nombre}.md'
+    operations:
+      delete: false
+    view:
+      primary: nombre
+      fields: [nombre, rol]
+    fields:
+      - name: nombre
+        label: Nombre
+        type: string
+        required: true
+      - name: apellido
+        label: Apellido
+        type: string
+      - name: rol
+        label: Rol o especialidad
+        description: 'Ej.: Concept art · Ilustración'
+        type: string
+        required: true
+      - name: foto
+        label: Foto o autorretrato
+        type: image
+        required: true
+        options:
+          media: artistas
+      - name: color
+        label: Color del artista
+        description: Color en formato hexadecimal, ej. #ff5a36. Se usa en su perfil y en sus etiquetas.
+        type: string
+        pattern:
+          regex: '^#[0-9a-fA-F]{6}$'
+          message: 'Usá el formato #RRGGBB'
+      - name: orden
+        label: Orden
+        type: number
+      - name: resumen
+        label: Resumen corto
+        description: Una o dos frases. Aparece en la portada.
+        type: text
+        required: true
+      - name: redes
+        label: Redes
+        type: object
+        list: true
+        fields:
+          - name: red
+            label: Red
+            type: string
+          - name: url
+            label: Enlace
+            type: string
+      - name: body
+        label: Biografía
+        type: rich-text
+
+  - name: estudio
+    label: Datos del estudio
+    icon: Settings02
+    type: file
+    path: src/content/ajustes/estudio.yml
+    fields:
+      - name: nombre
+        label: Nombre del estudio
+        type: string
+        required: true
+      - name: lema
+        label: Lema
+        type: string
+      - name: intro
+        label: Presentación
+        type: text
+      - name: email
+        label: Email de contacto
+        type: string
+      - name: whatsapp
+        label: WhatsApp (con código de país, sin espacios ni +)
+        type: string
+      - name: ubicacion
+        label: Ubicación
+        type: string
+      - name: web3forms_key
+        label: Clave de Web3Forms (formulario de contacto)
+        description: Se consigue gratis en web3forms.com. Si queda vacía, el formulario abre el correo del visitante.
+        type: string
+      - name: redes
+        label: Redes del estudio
+        type: object
+        list: true
+        fields:
+          - name: red
+            label: Red
+            type: string
+          - name: url
+            label: Enlace
+            type: string
+      - name: servicios
+        label: Servicios
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: '{fields.titulo}'
+        fields:
+          - name: tipo
+            label: Tipo de trabajo relacionado
+            type: select
+            options:
+              values:
+                - { value: concept-art, label: Concept art }
+                - { value: comic, label: Cómic }
+                - { value: ilustracion, label: Ilustración }
+                - { value: conjunto, label: Trabajo en conjunto }
+          - name: titulo
+            label: Título
+            type: string
+          - name: descripcion
+            label: Descripción
+            type: text

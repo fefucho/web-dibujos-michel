@@ -1,0 +1,170 @@
+---
+import { url, sinBase } from '../lib/url';
+interface Props {
+  nombre: string;
+}
+const { nombre } = Astro.props;
+const links = [
+  { href: '/obras', label: 'Obras' },
+  { href: '/estudio', label: 'Estudio' },
+  { href: '/servicios', label: 'Servicios' },
+  { href: '/contacto', label: 'Contacto' },
+];
+const path = sinBase(Astro.url.pathname).replace(/\/$/, '') || '/';
+const activo = (href: string) => path === href || path.startsWith(href + '/');
+---
+
+<header class="header" data-header>
+  <div class="wrap header__bar">
+    <a href={url('/')} class="logo" aria-label={`${nombre}, inicio`}>
+      <svg viewBox="0 0 40 24" aria-hidden="true"><path d="M2 16c5-9 9-12 13-6s8 3 11-5" /><path d="M14 21c5-7 10-8 14-4s7 1 10-4" /></svg>
+      <span>{nombre}</span>
+    </a>
+    <nav class="nav" aria-label="Principal">
+      {links.map((l) => <a href={url(l.href)} aria-current={activo(l.href) ? 'page' : undefined}>{l.label}</a>)}
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu-movil" data-menu-btn>
+      <span class="visually-hidden">Abrir menú</span>
+      <span class="menu-btn__lines" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+<div class="menu-movil" id="menu-movil" data-menu hidden>
+    <nav aria-label="Menú">
+      <a href={url('/')} class="display">Inicio</a>
+      {links.map((l) => <a href={url(l.href)} class="display">{l.label}</a>)}
+    </nav>
+</div>
+
+<style>
+  .header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    color: var(--ink);
+    transition:
+      transform 0.45s var(--ease),
+      background 0.3s var(--ease),
+      box-shadow 0.3s var(--ease);
+  }
+  .header[data-scrolled] {
+    background: color-mix(in srgb, var(--paper) 94%, transparent);
+    box-shadow: 0 1px 0 var(--line);
+  }
+  .header[data-hidden] {
+    transform: translateY(-110%);
+  }
+  .header__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    height: 76px;
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .logo svg {
+    width: 36px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+  }
+  .nav {
+    display: flex;
+    gap: clamp(16px, 2.5vw, 40px);
+  }
+  .nav a {
+    position: relative;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  .nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -4px;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform 0.4s var(--ease);
+  }
+  .nav a:hover::after,
+  .nav a[aria-current='page']::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+  .menu-btn {
+    display: none;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    position: relative;
+  }
+  .menu-btn__lines,
+  .menu-btn__lines::before {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    height: 2px;
+    background: currentColor;
+    transition: transform 0.35s var(--ease);
+  }
+  .menu-btn__lines {
+    top: 18px;
+  }
+  .menu-btn__lines::before {
+    content: '';
+    left: 0;
+    right: 0;
+    top: 8px;
+  }
+  .menu-btn[aria-expanded='true'] .menu-btn__lines {
+    transform: translateY(4px) rotate(45deg);
+  }
+  .menu-btn[aria-expanded='true'] .menu-btn__lines::before {
+    transform: translateY(-8px) rotate(-90deg);
+  }
+  .menu-movil {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: var(--paper);
+    color: var(--ink);
+    display: grid;
+    align-items: end;
+    padding: 100px var(--gutter) 48px;
+  }
+  .menu-movil[hidden] {
+    display: none;
+  }
+  .menu-movil nav {
+    display: grid;
+    gap: 4px;
+  }
+  .menu-movil a {
+    font-size: clamp(3rem, 15vw, 5rem);
+    text-decoration: none;
+  }
+  @media (max-width: 760px) {
+    .nav {
+      display: none;
+    }
+    .menu-btn {
+      display: block;
+    }
+  }
+</style>

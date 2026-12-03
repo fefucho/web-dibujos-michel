@@ -1,0 +1,27 @@
+nombre: Doble Trazo
+lema: Estudio de ilustración, cómic y concept art
+intro: Somos dos dibujantes bajo un mismo sello. Diseñamos mundos, personajes y páginas de historieta para editoriales, juegos, marcas y proyectos personales.
+email: hola@ejemplo.com
+whatsapp: ""
+ubicacion: Trabajamos en remoto para todo el mundo
+web3forms_key: ""
+redes:
+  - red: Instagram
+    url: https://instagram.com/
+  - red: Behance
+    url: https://behance.net/
+  - red: ArtStation
+    url: https://artstation.com/
+servicios:
+  - tipo: concept-art
+    titulo: Concept art
+    descripcion: Ambientes, personajes y props para videojuegos, animación y cine. De los primeros bocetos a las piezas finales listas para producción.
+  - tipo: comic
+    titulo: Páginas de cómic
+    descripcion: Historietas completas o por encargo. Guion gráfico, lápiz, tinta, color y rotulado, en formato impreso o digital.
+  - tipo: ilustracion
+    titulo: Ilustración
+    descripcion: Portadas, editorial, packaging y piezas para marcas. Una imagen que cuenta algo de un vistazo.
+  - tipo: conjunto
+    titulo: Proyectos a cuatro manos
+    descripcion: Cuando un proyecto pide más, trabajamos juntos. Uno compone, el otro lleva a color; el resultado es del estudio.

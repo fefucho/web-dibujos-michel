@@ -1,0 +1,71 @@
+---
+import { Image } from 'astro:assets';
+import { TIPO_LABEL, type Obra, type Artista } from '../lib/data';
+import { url } from '../lib/url';
+
+interface Props {
+  obra: Obra;
+  artistas: Map<string, Artista>;
+  sizes?: string;
+}
+const { obra, artistas, sizes = '(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 33vw' } = Astro.props;
+const autores = obra.data.artistas.map((id) => artistas.get(id)).filter((a): a is Artista => Boolean(a));
+const portada = obra.data.imagenes[0];
+---
+
+<a
+  href={url(`/obras/${obra.id}`)}
+  class="card"
+  data-item
+  data-artistas={obra.data.artistas.join(' ')}
+  data-tipo={obra.data.tipo}
+>
+  <div class="card__img">
+    <Image src={portada} alt={obra.data.titulo} widths={[480, 800, 1200]} sizes={sizes} loading="lazy" />
+  </div>
+  <div class="card__meta">
+    <h3 class="card__title">{obra.data.titulo}</h3>
+    <p class="card__by">{autores.map((a) => a.data.nombre).join(' & ')} — {TIPO_LABEL[obra.data.tipo]}</p>
+  </div>
+</a>
+
+<style>
+  .card {
+    display: block;
+    text-decoration: none;
+  }
+  .card__img {
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--paper-2);
+  }
+  .card__img :global(img) {
+    width: 100%;
+    transition:
+      transform 0.9s var(--ease),
+      filter 0.9s var(--ease);
+  }
+  .card:hover .card__img :global(img) {
+    transform: scale(1.045);
+  }
+  .card__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding-top: 12px;
+    flex-wrap: wrap;
+  }
+  .card__title {
+    margin: 0;
+    font-family: var(--display);
+    font-weight: 650;
+    font-size: 1.15rem;
+    letter-spacing: -0.01em;
+  }
+  .card__by {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>

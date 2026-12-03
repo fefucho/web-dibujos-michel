@@ -1,0 +1,43 @@
+---
+import Base from '../../layouts/Base.astro';
+import SplitTitle from '../../components/SplitTitle.astro';
+import Feed from '../../components/Feed.astro';
+import { getArtistasMap, getObras } from '../../lib/data';
+
+const obras = await getObras();
+const artistas = await getArtistasMap();
+---
+
+<Base title="Obras" description="Archivo completo de obras del estudio: concept art, cómic e ilustración.">
+  <section class="page-hero wrap">
+    <p class="eyebrow" data-reveal>Archivo · {obras.length} piezas</p>
+    <SplitTitle lines={['Obras']} class="page-title" />
+    <p class="page-lead" data-reveal data-delay="0.4">
+      Todo lo que hacemos, de lo más nuevo a lo más viejo. Filtrá por artista o por tipo de trabajo.
+    </p>
+  </section>
+  <section class="wrap obras">
+    <Feed obras={obras} artistas={artistas} />
+  </section>
+</Base>
+
+<style>
+  .page-hero {
+    padding-top: clamp(130px, 16vw, 200px);
+    padding-bottom: clamp(36px, 5vw, 64px);
+  }
+  .page-hero .eyebrow {
+    margin: 0 0 16px;
+  }
+  .page-hero :global(.page-title) {
+    font-size: clamp(4.5rem, 18vw, 15rem);
+  }
+  .page-lead {
+    max-width: 46ch;
+    margin: 24px 0 0;
+    font-size: 1.15rem;
+  }
+  .obras {
+    padding-bottom: clamp(72px, 10vw, 140px);
+  }
+</style>

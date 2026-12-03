@@ -1,0 +1,57 @@
+---
+interface Props {
+  items: string[];
+  tone?: 'ink' | 'accent';
+}
+const { items, tone = 'accent' } = Astro.props;
+const fila = [...items, ...items];
+---
+
+<div class:list={['marquee', `marquee--${tone}`]} aria-label={items.join(', ')}>
+  <div class="marquee__track" aria-hidden="true">
+    {[0, 1].map(() => <div class="marquee__row">{fila.map((t) => <span class="display">{t}<i>✦</i></span>)}</div>)}
+  </div>
+</div>
+
+<style>
+  .marquee {
+    overflow: hidden;
+    padding-block: 18px;
+    border-block: 1.5px solid var(--ink);
+  }
+  .marquee--accent {
+    background: var(--a1);
+    color: var(--ink);
+  }
+  .marquee--ink {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  .marquee__track {
+    display: flex;
+    width: max-content;
+    animation: marquee 38s linear infinite;
+  }
+  .marquee:hover .marquee__track {
+    animation-play-state: paused;
+  }
+  .marquee__row {
+    display: flex;
+  }
+  .marquee span {
+    font-size: clamp(1.8rem, 4.5vw, 3.6rem);
+    white-space: nowrap;
+    padding-right: 0.5em;
+  }
+  .marquee i {
+    font-style: normal;
+    font-size: 0.55em;
+    vertical-align: middle;
+    padding-left: 0.5em;
+  }
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+</style>

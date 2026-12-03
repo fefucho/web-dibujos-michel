@@ -1,0 +1,204 @@
+---
+import Base from '../layouts/Base.astro';
+import SplitTitle from '../components/SplitTitle.astro';
+import { getAjustes, getArtistas, nombreCompleto } from '../lib/data';
+
+const ajustes = await getAjustes();
+const artistas = await getArtistas();
+const whatsapp = ajustes.whatsapp?.replace(/\D/g, '');
+---
+
+<Base title="Contacto" description="Contanos tu proyecto: concept art, cómic, ilustración o un trabajo en conjunto.">
+  <section class="wrap contacto">
+    <div class="contacto__intro">
+      <p class="eyebrow" data-reveal>Contacto</p>
+      <SplitTitle lines={['Contanos', 'tu proyecto']} class="contacto__title" />
+      <p class="contacto__lead" data-reveal data-delay="0.4">
+        Encargos, colaboraciones o simplemente una consulta. Respondemos en menos de 48 horas.
+      </p>
+      <div class="canales" data-stagger>
+        <a href={`mailto:${ajustes.email}`} class="canal">
+          <span class="eyebrow">Email</span>
+          <span class="display">{ajustes.email}</span>
+        </a>
+        {
+          whatsapp && (
+            <a href={`https://wa.me/${whatsapp}`} class="canal" target="_blank" rel="noopener">
+              <span class="eyebrow">WhatsApp</span>
+              <span class="display">Escribinos ↗</span>
+            </a>
+          )
+        }
+        <div class="canal">
+          <span class="eyebrow">Redes del estudio</span>
+          <span class="redes">{ajustes.redes.map((r) => <a href={r.url} target="_blank" rel="noopener">{r.red} ↗</a>)}</span>
+        </div>
+        {
+          artistas.map((a) =>
+            a.data.redes.length ? (
+              <div class="canal">
+                <span class="eyebrow">{nombreCompleto(a)}</span>
+                <span class="redes">{a.data.redes.map((r) => <a href={r.url} target="_blank" rel="noopener">{r.red} ↗</a>)}</span>
+              </div>
+            ) : null,
+          )
+        }
+      </div>
+    </div>
+
+    <form class="form" data-contact-form data-key={ajustes.web3forms_key} data-email={ajustes.email}>
+      <input type="hidden" name="subject" value={`Nueva consulta desde la web de ${ajustes.nombre}`} />
+      <input type="checkbox" name="botcheck" class="visually-hidden" tabindex="-1" autocomplete="off" />
+      <label>
+        <span>Nombre</span>
+        <input name="nombre" required autocomplete="name" />
+      </label>
+      <label>
+        <span>Email</span>
+        <input name="email" type="email" required autocomplete="email" />
+      </label>
+      <label>
+        <span>¿Qué necesitás?</span>
+        <select name="servicio" data-servicio>
+          {ajustes.servicios.map((s) => <option value={s.tipo}>{s.titulo}</option>)}
+          <option value="otro">Otra cosa</option>
+        </select>
+      </label>
+      <label>
+        <span>¿Con quién te gustaría trabajar?</span>
+        <select name="artista">
+          <option value="cualquiera">Con quien esté disponible</option>
+          {artistas.map((a) => <option value={a.id}>{nombreCompleto(a)}</option>)}
+          <option value="ambos">Con los dos</option>
+        </select>
+      </label>
+      <label>
+        <span>Contanos un poco más</span>
+        <textarea name="mensaje" rows="6" required placeholder="Idea, plazos, presupuesto aproximado…"></textarea>
+      </label>
+      <button type="submit" class="btn btn--solid">Enviar <span class="arrow">→</span></button>
+      <p class="form__status" data-status role="status" aria-live="polite"></p>
+    </form>
+  </section>
+</Base>
+
+<style>
+  .contacto {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: clamp(40px, 6vw, 96px);
+    padding-top: clamp(130px, 16vw, 200px);
+    padding-bottom: clamp(72px, 10vw, 140px);
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .contacto {
+      grid-template-columns: 1fr;
+    }
+  }
+  .contacto .eyebrow {
+    margin: 0 0 16px;
+  }
+  .contacto :global(.contacto__title) {
+    font-size: clamp(3.4rem, 9vw, 8rem);
+  }
+  .contacto :global(.contacto__title .line:nth-child(2)) {
+    color: var(--a1);
+  }
+  .contacto__lead {
+    font-size: 1.2rem;
+    max-width: 40ch;
+    margin: 24px 0 40px;
+  }
+  .canales {
+    display: grid;
+    border-top: 1px solid var(--line);
+  }
+  .canal {
+    display: grid;
+    gap: 6px;
+    padding: 18px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .canal .eyebrow {
+    margin: 0;
+    color: var(--muted);
+  }
+  .canal .display {
+    font-size: clamp(1.4rem, 2.6vw, 2.2rem);
+    word-break: break-word;
+  }
+  a.canal:hover .display {
+    color: var(--a1);
+  }
+  .redes {
+    display: flex;
+    gap: 18px;
+    flex-wrap: wrap;
+    font-weight: 600;
+  }
+  .redes a {
+    text-decoration: none;
+  }
+  .redes a:hover {
+    color: var(--a1);
+  }
+  .form {
+    display: grid;
+    gap: 18px;
+    padding: clamp(24px, 3.5vw, 44px);
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 14px;
+    position: sticky;
+    top: 100px;
+  }
+  .form label {
+    display: grid;
+    gap: 8px;
+  }
+  .form label span {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #b9b1a4;
+  }
+  .form input,
+  .form select,
+  .form textarea {
+    font: inherit;
+    color: var(--paper);
+    background: transparent;
+    border: 0;
+    border-bottom: 1.5px solid #4a4640;
+    padding: 10px 0;
+    border-radius: 0;
+    transition: border-color 0.3s var(--ease);
+  }
+  .form select option {
+    color: var(--ink);
+  }
+  .form textarea {
+    resize: vertical;
+  }
+  .form input:focus,
+  .form select:focus,
+  .form textarea:focus {
+    outline: none;
+    border-color: var(--a1);
+  }
+  .form .btn {
+    justify-self: start;
+    margin-top: 8px;
+  }
+  .form .btn:hover {
+    background: var(--paper);
+    border-color: var(--paper);
+    color: var(--ink);
+  }
+  .form__status {
+    margin: 0;
+    min-height: 1.5em;
+    color: #b9b1a4;
+  }
+</style>

@@ -1,0 +1,121 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import SplitTitle from '../../components/SplitTitle.astro';
+import Marquee from '../../components/Marquee.astro';
+import { getAjustes, getArtistas, getObras, nombreCompleto } from '../../lib/data';
+import { url } from '../../lib/url';
+
+const ajustes = await getAjustes();
+const artistas = await getArtistas();
+const obras = await getObras();
+---
+
+<Base title="Estudio" description={ajustes.intro}>
+  <section class="wrap est-hero">
+    <p class="eyebrow" data-reveal>El estudio</p>
+    <SplitTitle lines={['Somos', ajustes.nombre]} class="est-title" />
+    <p class="est-lead" data-reveal data-delay="0.5">{ajustes.intro}</p>
+  </section>
+
+  <Marquee items={artistas.map((a) => nombreCompleto(a))} tone="ink" />
+
+  <section class="section wrap">
+    <div class="people">
+      {
+        artistas.map((a, i) => {
+          const cantidad = obras.filter((o) => o.data.artistas.includes(a.id)).length;
+          return (
+            <a href={url(`/estudio/${a.id}`)} class:list={['person', { 'person--flip': i % 2 === 1 }]} style={`--c:${a.data.color}`}>
+              <div class="person__img" data-reveal>
+                <Image src={a.data.foto} alt={`Retrato de ${a.data.nombre}`} widths={[600, 1000]} sizes="(max-width: 760px) 100vw, 45vw" />
+              </div>
+              <div class="person__body" data-reveal>
+                <p class="eyebrow">{a.data.rol}</p>
+                <h2 class="display person__name">{nombreCompleto(a)}</h2>
+                <p class="person__sum">{a.data.resumen}</p>
+                <p class="person__count">{cantidad} obras en el archivo</p>
+                <span class="btn">Ver portfolio <span class="arrow">→</span></span>
+              </div>
+            </a>
+          );
+        })
+      }
+    </div>
+  </section>
+</Base>
+
+<style>
+  .est-hero {
+    padding-top: clamp(130px, 16vw, 200px);
+    padding-bottom: clamp(48px, 7vw, 96px);
+  }
+  .est-hero .eyebrow {
+    margin: 0 0 16px;
+  }
+  .est-hero :global(.est-title) {
+    font-size: clamp(3.6rem, 13vw, 11rem);
+  }
+  .est-hero :global(.est-title .line:nth-child(2)) {
+    color: var(--a1);
+  }
+  .est-lead {
+    max-width: 50ch;
+    font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+    margin: 28px 0 0;
+  }
+  .people {
+    display: grid;
+    gap: clamp(64px, 10vw, 140px);
+  }
+  .person {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(24px, 5vw, 80px);
+    align-items: center;
+    text-decoration: none;
+  }
+  .person--flip .person__img {
+    order: 2;
+  }
+  @media (max-width: 760px) {
+    .person {
+      grid-template-columns: 1fr;
+    }
+    .person--flip .person__img {
+      order: 0;
+    }
+  }
+  .person__img {
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--c);
+  }
+  .person__img :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1s var(--ease);
+  }
+  .person:hover .person__img :global(img) {
+    transform: scale(1.04);
+  }
+  .person__name {
+    font-size: clamp(3rem, 8vw, 7rem);
+    margin: 12px 0 20px;
+    color: var(--c);
+  }
+  .person__sum {
+    font-size: 1.15rem;
+    max-width: 40ch;
+  }
+  .person__count {
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .person:hover .btn {
+    background: var(--ink);
+    color: var(--paper);
+  }
+</style>
